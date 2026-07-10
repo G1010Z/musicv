@@ -64,6 +64,7 @@ paused = False
 paused_position_ms = 0
 prev_wave = None
 prev_spectrum = None
+smoothed_buffer = None
 
 while running:
     for event in pygame.event.get():
@@ -80,6 +81,12 @@ while running:
         buffer = samples[:BUFFER_SIZE]
         if len(buffer) < BUFFER_SIZE:
             buffer = list(buffer) + [0.0] * (BUFFER_SIZE - len(buffer))
+        buffer = np.asarray(buffer, dtype=np.float32)
+        if smoothed_buffer is None:
+            smoothed_buffer = buffer.copy()
+        else:
+            smoothed_buffer = smoothed_buffer * 0.7 + buffer * 0.3
+        buffer = smoothed_buffer
         is_playing = True
         paused = False
         elapsed_ms = 0
