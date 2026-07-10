@@ -1,4 +1,6 @@
+import numpy as np
 import librosa
+
 
 def load_audio(path):
     samples, sample_rate = librosa.load(
@@ -8,3 +10,26 @@ def load_audio(path):
     )
 
     return samples, sample_rate
+
+
+def to_mono(samples):
+    samples = np.asarray(samples, dtype=np.float32)
+    if samples.ndim == 1:
+        return samples
+    if samples.ndim == 2:
+        return np.mean(samples, axis=1)
+    if samples.ndim > 2:
+        samples = np.reshape(samples, (samples.shape[0], -1))
+        return np.mean(samples, axis=1)
+    return samples
+
+
+def capture_microphone(sample_rate=44100, seconds=0.1):
+    try:
+        import sounddevice as sd
+    except ImportError as exc:
+        raise RuntimeError("sounddevice is required for microphone input") from exc
+
+    samples = sd.rec(int(seconds * sample_rate), samplerate=sample_rate, channels=1, dtype='float32')
+    sd.wait()
+    return to_mono(samples), sample_rate

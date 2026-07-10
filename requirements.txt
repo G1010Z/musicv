@@ -2,3 +2,4 @@ pygame
 librosa
 numpy
 soundfile
+sounddevice
