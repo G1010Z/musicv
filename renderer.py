@@ -2,12 +2,27 @@ import numpy as np
 import pygame
 
 
+def normalize_samples(samples):
+    samples = np.asarray(samples, dtype=np.float32)
+    if samples.ndim != 1:
+        samples = samples.flatten()
+    if len(samples) == 0:
+        return np.zeros(1, dtype=np.float32)
+
+    max_abs = np.max(np.abs(samples))
+    if max_abs <= 0:
+        return np.zeros(len(samples), dtype=np.float32)
+    return samples / max_abs
+
+
 def _prepare_samples(samples, width):
     samples = np.asarray(samples, dtype=np.float32)
     if samples.ndim != 1:
         samples = samples.flatten()
     if len(samples) == 0:
         return np.zeros(width, dtype=np.float32)
+
+    samples = normalize_samples(samples)
 
     if len(samples) > width:
         step = len(samples) // width
@@ -41,6 +56,7 @@ def draw_spectrum(screen, samples, sample_rate, width, height, color=(0, 170, 25
     if len(samples) == 0:
         return None
 
+    samples = normalize_samples(samples)
     window = np.hanning(len(samples))
     magnitude = np.abs(np.fft.rfft(samples * window))
     magnitude = magnitude[:bar_count]
