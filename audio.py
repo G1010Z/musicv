@@ -32,4 +32,8 @@ def capture_microphone(sample_rate=44100, seconds=0.1):
 
     samples = sd.rec(int(seconds * sample_rate), samplerate=sample_rate, channels=1, dtype='float32')
     sd.wait()
-    return to_mono(samples), sample_rate
+    mono = to_mono(samples)
+    peak = np.max(np.abs(mono)) if len(mono) else 0.0
+    if peak > 0:
+        mono = mono / max(peak, 0.05)
+    return mono, sample_rate

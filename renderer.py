@@ -12,7 +12,9 @@ def normalize_samples(samples):
     max_abs = np.max(np.abs(samples))
     if max_abs <= 0:
         return np.zeros(len(samples), dtype=np.float32)
-    return samples / max_abs
+
+    normalized = samples / max_abs
+    return np.clip(normalized, -1.0, 1.0)
 
 
 def _prepare_samples(samples, width):
@@ -33,7 +35,7 @@ def _prepare_samples(samples, width):
     return samples
 
 
-def draw_waveform(screen, samples, width, height, color=(0, 255, 0), previous=None, smoothing=0.16):
+def draw_waveform(screen, samples, width, height, color=(0, 255, 0), previous=None, smoothing=0.22):
     samples = _prepare_samples(samples, width)
     if previous is not None and len(previous) == len(samples):
         samples = previous * (1.0 - smoothing) + samples * smoothing
@@ -51,7 +53,7 @@ def draw_waveform(screen, samples, width, height, color=(0, 255, 0), previous=No
     return samples
 
 
-def draw_spectrum(screen, samples, sample_rate, width, height, color=(0, 170, 255), prev_magnitude=None, smoothing=0.18, bar_count=80):
+def draw_spectrum(screen, samples, sample_rate, width, height, color=(0, 170, 255), prev_magnitude=None, smoothing=0.25, bar_count=80):
     samples = np.asarray(samples, dtype=np.float32)
     if len(samples) == 0:
         return None
