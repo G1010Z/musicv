@@ -6,7 +6,7 @@ import numpy as np
 import pygame
 
 from audio import capture_microphone, load_audio
-from renderer import draw_controls, draw_spectrum, draw_waveform
+from renderer import draw_controls, draw_live_meter, draw_spectrum, draw_waveform
 
 
 script_dir = Path(__file__).resolve().parent
@@ -145,6 +145,8 @@ while running:
     screen.fill((12, 12, 12))
     prev_wave = draw_waveform(screen, buffer, WIDTH, HEIGHT, previous=prev_wave)
     prev_spectrum = draw_spectrum(screen, buffer, sample_rate, WIDTH, HEIGHT, prev_magnitude=prev_spectrum)
+    if use_microphone:
+        draw_live_meter(screen, buffer, WIDTH, HEIGHT)
     draw_controls(screen, WIDTH, HEIGHT, is_playing, paused)
     pygame.display.flip()
     clock.tick(60)

@@ -85,6 +85,27 @@ def draw_spectrum(screen, samples, sample_rate, width, height, color=(0, 170, 25
     return magnitude
 
 
+def draw_live_meter(screen, samples, width, height, color=(255, 80, 80)):
+    samples = np.asarray(samples, dtype=np.float32)
+    if len(samples) == 0:
+        return
+
+    rms = float(np.sqrt(np.mean(np.square(samples))))
+    meter_width = int(width * 0.4)
+    meter_height = 18
+    x = width // 2 - meter_width // 2
+    y = height - 70
+
+    level = min(1.0, rms * 10.0)
+    fill_width = int(meter_width * level)
+    pygame.draw.rect(screen, (40, 40, 40), pygame.Rect(x, y, meter_width, meter_height), border_radius=6)
+    pygame.draw.rect(screen, color, pygame.Rect(x, y, fill_width, meter_height), border_radius=6)
+
+    font = pygame.font.SysFont(None, 22)
+    label = font.render(f"Mic: {level:.2f}", True, (240, 240, 240))
+    screen.blit(label, (x, y - 24))
+
+
 def draw_controls(screen, width, height, is_playing, is_paused):
     font = pygame.font.SysFont(None, 20)
     play_label = "Play" if not is_playing or is_paused else "Pause"
